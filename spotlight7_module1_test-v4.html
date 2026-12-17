@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spotlight 7 — Модуль 1: Итоговый онлайн-тест (87 слов)</title>
+  <style>
+    :root {
+      --bg: #f3f5fa;
+      --surface: #ffffff;
+      --text: #1b2233;
+      --muted: #647087;
+      --accent: #3b5bfd;
+      --accent-soft: #eef1ff;
+      --ok: #159957;
+      --ok-soft: #e8f8ef;
+      --err: #d94848;
+      --err-soft: #fdecec;
+      --border: #e1e6f0;
+      --shadow: 0 10px 26px rgba(27, 34, 51, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px 16px 64px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 20px 24px;
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+    }
+
+    header p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .student-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .student-row input {
+      flex: 1;
+      min-width: 220px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    .status-bar {
+      position: sticky;
+      top: 10px;
+      z-index: 10;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 10px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .status-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .btn-ghost {
+      background: #f0f2f8;
+      color: var(--text);
+    }
+
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 20px 24px;
+      margin-bottom: 18px;
+    }
+
+    .section h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      color: var(--accent);
+    }
+
+    .section h3 {
+      margin: 16px 0 8px;
+      font-size: 15px;
+    }
+
+    .word-bank {
+      background: var(--accent-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .item {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .item.correct {
+      background: var(--ok-soft);
+      border-color: #b7e6cd;
+    }
+
+    .item.wrong {
+      background: var(--err-soft);
+      border-color: #f4c2c2;
+    }
+
+    .item select,
+    .item input[type="text"] {
+      padding: 5px 8px;
+      border: 1px solid #c9d2e3;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+      max-width: 240px;
+    }
+
+    .item input[type="text"] {
+      width: 195px;
+    }
+
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 5px;
+    }
+
+    .options label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .key-hint {
+      display: inline-block;
+      margin-left: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--err);
+    }
+
+    .result-box {
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 20px 24px;
+      margin-bottom: 18px;
+    }
+
+    .result-box.hidden,
+    .hidden { display: none; }
+
+    .result-score {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .notify-status {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      background: var(--bg);
+      color: var(--muted);
+    }
+
+    .notify-status.ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .notify-status.err {
+      background: var(--err-soft);
+      color: var(--err);
+    }
+
+    .part-scores {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+      font-size: 13px;
+    }
+
+    .part-card {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Spotlight 7 · Модуль 1 (Lifestyles) — Итоговый онлайн-тест</h1>
+      <p>Проверка всех 87 слов и фраз (уроки 1a, 1b, 1c, 1d и English in Use 1). Регистр и лишние пробелы не учитываются.</p>
+      <div class="student-row">
+        <input type="text" id="studentName" placeholder="Имя и фамилия ученика (для отчёта)" />
+        <input type="text" id="studentClass" placeholder="Класс (например, 7А)" style="max-width: 180px;" />
+      </div>
+    </header>
+
+    <div class="status-bar">
+      <div id="progressText">Заполнено: 0 из 87</div>
+      <div class="status-actions">
+        <button class="btn-primary" type="button" id="checkAllBtn">Проверить тест</button>
+        <button class="btn-secondary hidden" type="button" id="copyReportBtn">Скопировать отчёт</button>
+        <button class="btn-ghost" type="button" id="resetBtn">Сбросить</button>
+      </div>
+    </div>
+
+    <div class="result-box hidden" id="resultBox">
+      <div class="result-score" id="resultScore"></div>
+      <div id="resultSummary"></div>
+      <div class="part-scores" id="partScores"></div>
+      <div class="notify-status hidden" id="notifyStatus"></div>
+    </div>
+
+    <div id="quizRoot"></div>
+  </div>
+
+  <script>
+    const NOTIFY_CONFIG = {
+      googleSheetsWebhook: "https://script.google.com/macros/s/AKfycbwQqNcnLKMTedzy8SFOlfev3M5hEcxciWb5oxC_vlvFVFjbZJe43N1gfsnY93lbhD6_ZA/exec",
+      ntfyTopicUrl: ""
+    };
+
+    const MATCH_OPTIONS = [
+      ["A", "A. удобный"],
+      ["B", "B. интенсивное движение, пробки"],
+      ["C", "C. под рукой, поблизости"],
+      ["D", "D. амбар, сарай"],
+      ["E", "E. готовый помочь, отзывчивый"],
+      ["F", "F. стоимость жизни"],
+      ["G", "G. кормить"],
+      ["H", "H. родной город"],
+      ["I", "I. переполненный, людный"],
+      ["J", "J. гость"],
+      ["K", "K. удобства, инфраструктура"],
+      ["L", "L. постоянный, непрерывный"],
+      ["M", "M. скотный двор"],
+      ["N", "N. свежий воздух"]
+    ];
+
+    const PART1A = [
+      { id: 1, word: "barn", ans: "D" },
+      { id: 2, word: "close at hand", ans: "C" },
+      { id: 3, word: "constant", ans: "L" },
+      { id: 4, word: "convenient", ans: "A" },
+      { id: 5, word: "cost of living", ans: "F" },
+      { id: 6, word: "crowded", ans: "I" },
+      { id: 7, word: "facilities", ans: "K" },
+      { id: 8, word: "farmyard", ans: "M" },
+      { id: 9, word: "feed", ans: "G" },
+      { id: 10, word: "fresh air", ans: "N" },
+      { id: 11, word: "guest", ans: "J" },
+      { id: 12, word: "heavy traffic", ans: "B" },
+      { id: 13, word: "helpful", ans: "E" },
+      { id: 14, word: "hometown", ans: "H" }
+    ];
+
+    const PART1B = [
+      { id: 15, pre: "My grandparents live in an", post: "cottage far from the nearest shop.", ans: ["isolated"] },
+      { id: 16, pre: "Every morning at six, the farmer goes to the shed to", post: ".", ans: ["milk a cow", "milk (a cow)", "milk"] },
+      { id: 17, pre: "After a noisy week in London, I just want some", post: "in the countryside.", ans: ["peace and quiet"] },
+      { id: 18, pre: "Too many private cars cause terrible air", post: "in big cities.", ans: ["pollution"] },
+      { id: 19, pre: "If you eat fast food and never exercise, you", post: ".", ans: ["lead unhealthy lifestyle", "lead an unhealthy lifestyle"] },
+      { id: 20, pre: "Buses and trains are cheap here, so almost everyone uses", post: ".", ans: ["public transport"] },
+      { id: 21, pre: "The mountain", post: "outside our window looked like a painting.", ans: ["landscape"] },
+      { id: 22, pre: "When the local factory closed,", post: "rose sharply in the town.", ans: ["unemployment"] },
+      { id: 23, pre: "Would you like to", post: "seats so you can sit by the window?", ans: ["swap"] },
+      { id: 24, pre: "I love the", post: "of the city centre, though it gets tiring at night.", ans: ["hustle and bustle"] },
+      { id: 25, pre: "Moving to a new school made Sam feel", post: "during the first week.", ans: ["lonely"] },
+      { id: 26, pre: "That shopping mall is", post: "— it takes an hour to walk around it.", ans: ["huge"] },
+      { id: 27, pre: "Do you", post: "your old friends when you stay at your aunt's farm?", ans: ["miss"] }
+    ];
+
+    const PART2A = [
+      { id: 28, ru: "сигнализация", ans: ["alarm system"] },
+      { id: 29, ru: "быть осторожным", ans: ["be careful"] },
+      { id: 30, ru: "грабитель, взломщик", ans: ["burglar"] },
+      { id: 31, ru: "цепочка (дверная)", ans: ["chain"] },
+      { id: 32, ru: "проверять", ans: ["check"] },
+      { id: 33, ru: "уровень преступности", ans: ["crime rate"] },
+      { id: 34, ru: "от заката до рассвета", ans: ["dusk to dawn"] },
+      { id: 35, ru: "устанавливать (короткий глагол)", ans: ["fit"] },
+      { id: 36, ru: "передавать, отдавать", ans: ["hand over"] },
+      { id: 37, ru: "удостоверение личности", ans: ["id", "identification", "id (identification)"] },
+      { id: 38, ru: "устанавливать, монтировать (синоним к № 35)", ans: ["install"] },
+      { id: 39, ru: "листовка, брошюра", ans: ["leaflet"] }
+    ];
+
+    const PART2B = [
+      { id: 40, text: "Always look through the ____ before you open the front door.", opts: [["a", "robbery"], ["b", "peephole"], ["c", "stranger"]], ans: "b" },
+      { id: 41, text: "Strong locks help ____ your flat from unwanted visitors.", opts: [["a", "protect"], ["b", "steal"], ["c", "run into"]], ans: "a" },
+      { id: 42, text: "There was a bank ____ on High Street last night.", opts: [["a", "leaflet"], ["b", "robbery"], ["c", "shoplifting"]], ans: "b" },
+      { id: 43, text: "The police officer began to ____ the thief down the alley.", opts: [["a", "run after"], ["b", "run out of"], ["c", "switch on"]], ans: "a" },
+      { id: 44, text: "Guess who I happened to ____ at the supermarket yesterday!", opts: [["a", "run after"], ["b", "run into"], ["c", "hand over"]], ans: "b" },
+      { id: 45, text: "Oh no, we've ____ milk — could you buy a carton on your way home?", opts: [["a", "run out of"], ["b", "run into"], ["c", "fit"]], ans: "a" },
+      { id: 46, text: "Security cameras in supermarkets help prevent ____.", opts: [["a", "burglar"], ["b", "shoplifting"], ["c", "peephole"]], ans: "b" },
+      { id: 47, text: "Someone tried to ____ my bicycle from outside the library.", opts: [["a", "steal"], ["b", "check"], ["c", "install"]], ans: "a" },
+      { id: 48, text: "Never give your address or phone number to a ____ online.", opts: [["a", "chain"], ["b", "stranger"], ["c", "valuable"]], ans: "b" },
+      { id: 49, text: "Please ____ the hall light; it's completely dark in here.", opts: [["a", "switch on"], ["b", "hand over"], ["c", "run after"]], ans: "a" },
+      { id: 50, text: "Keep your passport and other ____ items in the hotel safe.", opts: [["a", "careful"], ["b", "valuable"], ["c", "isolated"]], ans: "b" }
+    ];
+
+    const PART3 = [
+      { id: 51, pre: "On Saturdays, my friends and I usually", post: "at the local café.", ans: ["hang out"] },
+      { id: 52, pre: "You should", post: "the new comic book shop near the park — it's great.", ans: ["check out"] },
+      { id: 53, pre: "The ticket price doesn't", post: "lunch or drinks.", ans: ["include"] },
+      { id: 54, pre: "My favourite outdoor", post: "in summer is cycling along the river.", ans: ["activity"] },
+      { id: 55, pre: "I read an interesting", post: "about teenage hobbies in a magazine.", ans: ["article"] },
+      { id: 56, pre: "The giant wheel is the most popular", post: "at the funfair.", ans: ["attraction"] },
+      { id: 57, pre: "Little kids love riding the painted horses on the", post: ".", ans: ["carousel"] },
+      { id: 58, pre: "We spent two hours sitting on the bench just having a friendly", post: ".", ans: ["chat"] },
+      { id: 59, pre: "It's hard to", post: "between the cinema and the bowling alley.", ans: ["choose"] },
+      { id: 60, pre: "Skateboarding became a huge", post: "among seventh-graders last spring.", ans: ["craze"] },
+      { id: 61, pre: "Our class visited a modern photography", post: "at the city gallery.", ans: ["exhibition"] },
+      { id: 62, pre: "Whenever the weather is sunny, we prefer to play games", post: ".", ans: ["outdoors"] },
+      { id: 63, pre: "In winter, the main square turns into a bright open-air", post: ".", ans: ["skating rink"] },
+      { id: 64, pre: "We found a quiet picnic", post: "under the old oak trees.", ans: ["spot"] },
+      { id: 65, pre: "Try not to", post: "late at night when you have school tomorrow.", ans: ["surf the net"] },
+      { id: 66, pre: "Every Sunday, Lena works as a", post: "at the animal shelter.", ans: ["volunteer"] }
+    ];
+
+    const PART4 = [
+      { id: 67, clue: "A large, strong historic building where kings or lords lived (c...)", ans: ["castle"] },
+      { id: 68, clue: "A period of one hundred years (c...)", ans: ["century"] },
+      { id: 69, clue: "Traditional in style, music, or architecture from ancient times (c...)", ans: ["classical"] },
+      { id: 70, clue: "To have existed since a particular time in the past, 2 words (d... b...)", ans: ["date back"] },
+      { id: 71, clue: "Describing a volcano that no longer erupts (e...)", ans: ["extinct"] },
+      { id: 72, clue: "A heavily defended military building or town (f...)", ans: ["fortress"] },
+      { id: 73, clue: "The spirit of a dead person that some people believe appears (g...)", ans: ["ghost"] },
+      { id: 74, clue: "Connected with the Middle Ages (m...)", ans: ["medieval"] },
+      { id: 75, clue: "Strange and frightening in a ghostly way (s...)", ans: ["spooky"] },
+      { id: 76, clue: "A tall, narrow building or part of a castle (t...)", ans: ["tower"] },
+      { id: 77, clue: "Being the only one of its kind (u...)", ans: ["unique"] },
+      { id: 78, clue: "What you can see from a particular window or high place (v...)", ans: ["view"] }
+    ];
+
+    const PART5 = [
+      { id: 79, pre: "Сотрудник кассы (роль в диалоге):", post: "", ans: ["ticket seller"] },
+      { id: 80, pre: "Пассажир (роль в диалоге):", post: "", ans: ["passenger"] },
+      { id: 81, pre: "Passenger: Hello. I'd like to take the", post: "to Westminster, please.", ans: ["underground"] },
+      { id: 82, pre: "Ticket seller: One", post: "ticket or coming back today?", ans: ["adult"] },
+      { id: 83, pre: "Passenger: Coming back at six, so one", post: "and one child ticket, please.", ans: ["return", "return ticket", "return (ticket)"] },
+      { id: 84, pre: "Ticket seller: That's £9.40 altogether. Here are your tickets and your", post: "from £10.", ans: ["change"] },
+      { id: 85, pre: "Passenger: Thanks. Could I also take a pocket tube", post: "?", ans: ["map"] },
+      { id: 86, pre: "Ticket seller: Of course. Take the Jubilee Line from", post: "3.", ans: ["platform"] },
+      { id: 87, pre: "Passenger: My sister is staying tonight, so she only needs a", post: "back tomorrow morning.", ans: ["single", "single ticket", "single (ticket)"] }
+    ];
+
+    const norm = (s) => (s || "").trim().replace(/\s+/g, " ").toLowerCase();
+    const quizRoot = document.getElementById("quizRoot");
+    const progressText = document.getElementById("progressText");
+    const resultBox = document.getElementById("resultBox");
+    const resultScore = document.getElementById("resultScore");
+    const resultSummary = document.getElementById("resultSummary");
+    const partScoresEl = document.getElementById("partScores");
+    const notifyStatusEl = document.getElementById("notifyStatus");
+    const copyReportBtn = document.getElementById("copyReportBtn");
+    let lastReport = "";
+
+    function makeEl(tag, attrs = {}, children = []) {
+      const el = document.createElement(tag);
+      Object.entries(attrs).forEach(([k, v]) => {
+        if (k === "class") el.className = v;
+        else if (k === "text") el.textContent = v;
+        else el.setAttribute(k, v);
+      });
+      children.forEach((c) => el.appendChild(typeof c === "string" ? document.createTextNode(c) : c));
+      return el;
+    }
+
+    function buildQuiz() {
+      quizRoot.innerHTML = "";
+
+      const s1 = makeEl("section", { class: "section" });
+      s1.appendChild(makeEl("h2", { text: "Часть 1. Урок 1a — Город и деревня (27 баллов)" }));
+      s1.appendChild(makeEl("h3", { text: "А. Соедините английское слово с переводом (1–14)" }));
+      PART1A.forEach((q) => {
+        const sel = makeEl("select", { id: `q_${q.id}`, "data-qid": q.id });
+        sel.appendChild(makeEl("option", { value: "", text: "— выберите —" }));
+        MATCH_OPTIONS.forEach(([val, label]) => sel.appendChild(makeEl("option", { value: val, text: label })));
+        s1.appendChild(makeEl("div", { class: "item", id: `row_${q.id}` }, [
+          makeEl("strong", { text: `${q.id}. ${q.word} — ` }),
+          sel
+        ]));
+      });
+      s1.appendChild(makeEl("h3", { text: "Б. Вставьте слово или фразу из рамки (15–27)" }));
+      s1.appendChild(makeEl("div", {
+        class: "word-bank",
+        text: "huge · hustle and bustle · isolated · landscape · lead unhealthy lifestyle · lonely · milk (a cow) · miss · peace and quiet · pollution · public transport · swap · unemployment"
+      }));
+      PART1B.forEach((q) => {
+        const inp = makeEl("input", { type: "text", id: `q_${q.id}`, "data-qid": q.id, placeholder: "ответ..." });
+        s1.appendChild(makeEl("div", { class: "item", id: `row_${q.id}` }, [
+          `${q.id}. ${q.pre} `, inp, ` ${q.post}`
+        ]));
+      });
+      quizRoot.appendChild(s1);
+
+      const s2 = makeEl("section", { class: "section" });
+      s2.appendChild(makeEl("h2", { text: "Часть 2. Урок 1b — Безопасность (23 балла)" }));
+      s2.appendChild(makeEl("h3", { text: "А. Запишите английский эквивалент по русскому переводу (28–39)" }));
+      PART2A.forEach((q) => {
+        const inp = makeEl("input", { type: "text", id: `q_${q.id}`, "data-qid": q.id, placeholder: "по-английски..." });
+        s2.appendChild(makeEl("div", { class: "item", id: `row_${q.id}` }, [
+          `${q.id}. ${q.ru} — `, inp
+        ]));
+      });
+      s2.appendChild(makeEl("h3", { text: "Б. Выберите правильный вариант (40–50)" }));
+      PART2B.forEach((q) => {
+        const opts = makeEl("div", { class: "options" });
+        q.opts.forEach(([val, label]) => {
+          const r = makeEl("input", { type: "radio", name: `q_${q.id}`, value: val, "data-qid": q.id });
+          opts.appendChild(makeEl("label", {}, [r, `${val}) ${label}`]));
+        });
+        s2.appendChild(makeEl("div", { class: "item", id: `row_${q.id}` }, [
+          makeEl("div", { text: `${q.id}. ${q.text}` }),
+          opts
+        ]));
+      });
+      quizRoot.appendChild(s2);
+
+      const s3 = makeEl("section", { class: "section" });
+      s3.appendChild(makeEl("h2", { text: "Часть 3. Урок 1c — Досуг и увлечения (16 баллов)" }));
+      s3.appendChild(makeEl("div", {
+        class: "word-bank",
+        text: "activity · article · attraction · carousel · chat · check out · choose · craze · exhibition · hang out · include · outdoors · skating rink · spot · surf the Net · volunteer"
+      }));
+      PART3.forEach((q) => {
+        const inp = makeEl("input", { type: "text", id: `q_${q.id}`, "data-qid": q.id, placeholder: "ответ..." });
+        s3.appendChild(makeEl("div", { class: "item", id: `row_${q.id}` }, [
+          `${q.id}. ${q.pre} `, inp, ` ${q.post}`
+        ]));
+      });
+      quizRoot.appendChild(s3);
+
+      const s4 = makeEl("section", { class: "section" });
+      s4.appendChild(makeEl("h2", { text: "Часть 4. Урок 1d — Culture Corner (12 баллов)" }));
+      PART4.forEach((q) => {
+        const inp = makeEl("input", { type: "text", id: `q_${q.id}`, "data-qid": q.id, placeholder: "слово..." });
+        s4.appendChild(makeEl("div", { class: "item", id: `row_${q.id}` }, [
+          `${q.id}. ${q.clue} — `, inp
+        ]));
+      });
+      quizRoot.appendChild(s4);
+
+      const s5 = makeEl("section", { class: "section" });
+      s5.appendChild(makeEl("h2", { text: "Часть 5. English in Use 1 — Покупка билета в метро (9 баллов)" }));
+      s5.appendChild(makeEl("div", {
+        class: "word-bank",
+        text: "adult · change · map · passenger · platform · return (ticket) · single (ticket) · ticket seller · underground"
+      }));
+      PART5.forEach((q) => {
+        const inp = makeEl("input", { type: "text", id: `q_${q.id}`, "data-qid": q.id, placeholder: "ответ..." });
+        s5.appendChild(makeEl("div", { class: "item", id: `row_${q.id}` }, [
+          `${q.id}. ${q.pre} `, inp, q.post ? ` ${q.post}` : ""
+        ]));
+      });
+      quizRoot.appendChild(s5);
+    }
+
+    function countAnswered() {
+      let n = 0;
+      for (let i = 1; i <= 87; i++) {
+        if (i >= 40 && i <= 50) {
+          if (document.querySelector(`input[name="q_${i}"]:checked`)) n++;
+        } else {
+          const el = document.getElementById(`q_${i}`);
+          if (el && el.value.trim() !== "") n++;
+        }
+      }
+      progressText.textContent = `Заполнено: ${n} из 87`;
+    }
+
+    function markRow(id, ok, rightLabel) {
+      const row = document.getElementById(`row_${id}`);
+      row.classList.remove("correct", "wrong");
+      const oldHint = row.querySelector(".key-hint");
+      if (oldHint) oldHint.remove();
+      row.classList.add(ok ? "correct" : "wrong");
+      if (!ok) {
+        row.appendChild(makeEl("span", { class: "key-hint", text: `Верно: ${rightLabel}` }));
+      }
+    }
+
+    async function sendNotifications(payload) {
+      const sheetsUrl = (NOTIFY_CONFIG.googleSheetsWebhook || "").trim();
+      const ntfyUrl = (NOTIFY_CONFIG.ntfyTopicUrl || "").trim();
+
+      notifyStatusEl.className = "notify-status";
+      if (!sheetsUrl && !ntfyUrl) {
+        notifyStatusEl.textContent = "Автоотправка не настроена: используйте кнопку «Скопировать отчёт».";
+        notifyStatusEl.classList.remove("hidden");
+        return;
+      }
+
+      notifyStatusEl.textContent = "Отправка результата...";
+      notifyStatusEl.classList.remove("hidden");
+
+      const done = [];
+      const failed = [];
+
+      if (sheetsUrl) {
+        try {
+          await fetch(sheetsUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          done.push("Google Таблицы");
+        } catch {
+          failed.push("Google Таблицы");
+        }
+      }
+
+      if (ntfyUrl) {
+        try {
+          const res = await fetch(ntfyUrl, {
+            method: "POST",
+            headers: {
+              "Title": "Spotlight 7 Module 1",
+              "Content-Type": "text/plain;charset=utf-8"
+            },
+            body: payload.report
+          });
+          if (res.ok) done.push("ntfy");
+          else failed.push("ntfy");
+        } catch {
+          failed.push("ntfy");
+        }
+      }
+
+      if (failed.length === 0) {
+        notifyStatusEl.className = "notify-status ok";
+        notifyStatusEl.textContent = `Отправлено: ${done.join(", ")}.`;
+      } else if (done.length > 0) {
+        notifyStatusEl.className = "notify-status err";
+        notifyStatusEl.textContent = `Отправлено: ${done.join(", ")}. Ошибка: ${failed.join(", ")}.`;
+      } else {
+        notifyStatusEl.className = "notify-status err";
+        notifyStatusEl.textContent = `Не удалось отправить (${failed.join(", ")}). Используйте кнопку «Скопировать отчёт».`;
+      }
+    }
+
+    function gradeTest() {
+      let total = 0;
+      const parts = [
+        { name: "1a (27)", ok: 0, max: 27 },
+        { name: "1b (23)", ok: 0, max: 23 },
+        { name: "1c (16)", ok: 0, max: 16 },
+        { name: "1d (12)", ok: 0, max: 12 },
+        { name: "EiU 1 (9)", ok: 0, max: 9 }
+      ];
+      const mistakes = [];
+
+      PART1A.forEach((q) => {
+        const val = document.getElementById(`q_${q.id}`).value;
+        const ok = val === q.ans;
+        if (ok) { total++; parts[0].ok++; } else { mistakes.push(`#${q.id} (${q.word} → ${q.ans})`); }
+        markRow(q.id, ok, q.ans);
+      });
+
+      PART1B.forEach((q) => {
+        const val = norm(document.getElementById(`q_${q.id}`).value);
+        const ok = q.ans.includes(val);
+        if (ok) { total++; parts[0].ok++; } else { mistakes.push(`#${q.id} (${q.ans[0]})`); }
+        markRow(q.id, ok, q.ans[0]);
+      });
+
+      PART2A.forEach((q) => {
+        const val = norm(document.getElementById(`q_${q.id}`).value);
+        const ok = q.ans.includes(val);
+        if (ok) { total++; parts[1].ok++; } else { mistakes.push(`#${q.id} (${q.ans[0]})`); }
+        markRow(q.id, ok, q.ans[0]);
+      });
+
+      PART2B.forEach((q) => {
+        const checked = document.querySelector(`input[name="q_${q.id}"]:checked`);
+        const val = checked ? checked.value : "";
+        const rightText = q.opts.find((o) => o[0] === q.ans)[1];
+        const ok = val === q.ans;
+        if (ok) { total++; parts[1].ok++; } else { mistakes.push(`#${q.id} (${rightText})`); }
+        markRow(q.id, ok, `${q.ans}) ${rightText}`);
+      });
+
+      PART3.forEach((q) => {
+        const val = norm(document.getElementById(`q_${q.id}`).value);
+        const ok = q.ans.includes(val);
+        if (ok) { total++; parts[2].ok++; } else { mistakes.push(`#${q.id} (${q.ans[0]})`); }
+        markRow(q.id, ok, q.ans[0]);
+      });
+
+      PART4.forEach((q) => {
+        const val = norm(document.getElementById(`q_${q.id}`).value);
+        const ok = q.ans.includes(val);
+        if (ok) { total++; parts[3].ok++; } else { mistakes.push(`#${q.id} (${q.ans[0]})`); }
+        markRow(q.id, ok, q.ans[0]);
+      });
+
+      PART5.forEach((q) => {
+        const val = norm(document.getElementById(`q_${q.id}`).value);
+        const ok = q.ans.includes(val);
+        if (ok) { total++; parts[4].ok++; } else { mistakes.push(`#${q.id} (${q.ans[0]})`); }
+        markRow(q.id, ok, q.ans[0]);
+      });
+
+      const pct = Math.round((total / 87) * 100);
+      const grade = pct >= 85 ? "5" : pct >= 70 ? "4" : pct >= 50 ? "3" : "2";
+      resultScore.textContent = `Результат: ${total} из 87 (${pct}%) · Оценка: ${grade}`;
+      resultSummary.textContent = mistakes.length
+        ? `Ошибок или пропусков: ${mistakes.length}. Подсказки показаны прямо рядом с заданиями.`
+        : "Безупречно — все 87 слов выполнены верно!";
+
+      partScoresEl.innerHTML = "";
+      parts.forEach((p) => {
+        partScoresEl.appendChild(makeEl("div", { class: "part-card", text: `${p.name}: ${p.ok} / ${p.max}` }));
+      });
+
+      const who = [
+        document.getElementById("studentName").value.trim() || "Ученик не указан",
+        document.getElementById("studentClass").value.trim()
+      ].filter(Boolean).join(", ");
+      lastReport = [
+        `Spotlight 7, Module 1 — Итоговый тест`,
+        `Ученик: ${who}`,
+        `Баллы: ${total}/87 (${pct}%), оценка: ${grade}`,
+        `По урокам: ` + parts.map((p) => `${p.name} — ${p.ok}/${p.max}`).join("; "),
+        mistakes.length ? `Ошибки: ${mistakes.join(", ")}` : `Ошибок нет`
+      ].join("\n");
+
+      resultBox.classList.remove("hidden");
+      copyReportBtn.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      sendNotifications({
+        who,
+        score: `${total}/87 (${pct}%)`,
+        total,
+        pct,
+        grade,
+        parts,
+        report: lastReport
+      });
+    }
+
+    quizRoot.addEventListener("input", countAnswered);
+    quizRoot.addEventListener("change", countAnswered);
+    document.getElementById("checkAllBtn").addEventListener("click", gradeTest);
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      buildQuiz();
+      resultBox.classList.add("hidden");
+      copyReportBtn.classList.add("hidden");
+      notifyStatusEl.classList.add("hidden");
+      countAnswered();
+    });
+    copyReportBtn.addEventListener("click", async () => {
+      if (!lastReport) return;
+      try {
+        await navigator.clipboard.writeText(lastReport);
+        copyReportBtn.textContent = "Скопировано";
+        setTimeout(() => { copyReportBtn.textContent = "Скопировать отчёт"; }, 1800);
+      } catch {
+        window.prompt("Скопируйте отчёт:", lastReport);
+      }
+    });
+
+    buildQuiz();
+    countAnswered();
+  </script>
+</body>
+</html>
